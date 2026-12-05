@@ -1,4 +1,4 @@
-# CeylonGo / LankaTour360 — Component 1: Travel Budget Prediction
+# CeylonGo  — Component 1: Travel Budget Prediction
 
 Tourist mobile app + AI model + API for **transport cost prediction and booking**
 (Component 1, IT23346608). Built from the `CeylonGo updated.html` prototype and the
