@@ -1,0 +1,10 @@
+{
+ "factor": 1.0558,
+ "trips": 5322,
+ "router": "https://router.project-osrm.org",
+ "mape_road_vs_company": 9.04,
+ "ratio_p10_p90": [
+  0.929,
+  1.254
+ ]
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plain HTTP is allowed so the app can reach the FastAPI backend on a laptop
+     (emulator 10.0.2.2 or a LAN IP) during development. Serve the API over HTTPS
+     in production and remove cleartextTrafficPermitted. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

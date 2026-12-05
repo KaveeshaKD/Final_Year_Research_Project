@@ -1,0 +1,199 @@
+{
+  "trained_at": "2026-12-05T09:27:12+00:00",
+  "sklearn_version": "1.9.1",
+  "dataset": "trips.xlsx",
+  "rows": 5322,
+  "train_rows": 4052,
+  "test_rows": 1270,
+  "split": "train 2020-2025, test 2026",
+  "best_model": "Gradient Boosting",
+  "range_pct": 5.3,
+  "road_factor": 1.4468,
+  "targets": {
+    "mape_max": 15,
+    "r2_min": 0.8
+  },
+  "models": {
+    "Linear Regression": {
+      "mae": 7195.1384277704165,
+      "rmse": 9933.742974968736,
+      "mape": 10.963178755506856,
+      "r2": 0.9505817858927272,
+      "cv_mae": 5824.420554253427,
+      "best_params": {}
+    },
+    "Random Forest": {
+      "mae": 5871.5142523926,
+      "rmse": 8142.414711220372,
+      "mape": 6.740425329680706,
+      "r2": 0.9667977400668158,
+      "cv_mae": 2895.6428552953485,
+      "best_params": {
+        "max_depth": 20,
+        "max_features": 0.5,
+        "min_samples_leaf": 1
+      }
+    },
+    "Gradient Boosting": {
+      "mae": 2899.3554647483984,
+      "rmse": 4511.454771164377,
+      "mape": 3.279976352080761,
+      "r2": 0.9898071783672839,
+      "cv_mae": 2083.8164355051613,
+      "best_params": {
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "n_estimators": 600,
+        "subsample": 0.8
+      }
+    },
+    "Rate card (manual)": {
+      "mae": 14065.580566308752,
+      "rmse": 19892.604711511234,
+      "mape": 16.304300168195642,
+      "r2": 0.801826986055976,
+      "rates_lkr_per_km": {
+        "Car": 102.44,
+        "Coach": 231.14,
+        "Mini Coach": 173.01,
+        "Van": 139.04
+      }
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "Number of days",
+      "importance": 0.5225
+    },
+    {
+      "feature": "Distance x fuel price",
+      "importance": 0.1847
+    },
+    {
+      "feature": "Group size",
+      "importance": 0.1189
+    },
+    {
+      "feature": "Route distance",
+      "importance": 0.0994
+    },
+    {
+      "feature": "Vehicle type",
+      "importance": 0.0544
+    },
+    {
+      "feature": "Trip date (price trend)",
+      "importance": 0.0099
+    },
+    {
+      "feature": "Travel season",
+      "importance": 0.0045
+    },
+    {
+      "feature": "Number of destinations",
+      "importance": 0.0027
+    },
+    {
+      "feature": "Fuel type",
+      "importance": 0.0008
+    },
+    {
+      "feature": "Destinations (north-south)",
+      "importance": 0.0007
+    },
+    {
+      "feature": "Distance per day",
+      "importance": 0.0007
+    },
+    {
+      "feature": "Fuel price",
+      "importance": 0.0003
+    },
+    {
+      "feature": "Stops in southern parks",
+      "importance": 0.0002
+    },
+    {
+      "feature": "Destinations (east-west)",
+      "importance": 0.0001
+    },
+    {
+      "feature": "Seats used",
+      "importance": 0.0001
+    }
+  ],
+  "unseen_places": [
+    {
+      "held_out": [
+        "Ella"
+      ],
+      "trips": 1882,
+      "mae": 6564.943020974621,
+      "rmse": 12515.442353930855,
+      "mape": 4.644648227199807,
+      "r2": 0.9187681722360929
+    },
+    {
+      "held_out": [
+        "Mirissa"
+      ],
+      "trips": 1356,
+      "mae": 2844.610306956878,
+      "rmse": 4473.276159947643,
+      "mape": 2.871793574054653,
+      "r2": 0.9924707146226812
+    },
+    {
+      "held_out": [
+        "Jaffna"
+      ],
+      "trips": 137,
+      "mae": 3304.027836603375,
+      "rmse": 4199.169672238047,
+      "mape": 3.440145855715341,
+      "r2": 0.9785922046461591
+    },
+    {
+      "held_out": [
+        "Sigiriya"
+      ],
+      "trips": 2426,
+      "mae": 5204.448651008185,
+      "rmse": 10655.156853479302,
+      "mape": 4.205990026194926,
+      "r2": 0.9505686699032186
+    },
+    {
+      "held_out": [
+        "Arugam Bay"
+      ],
+      "trips": 158,
+      "mae": 2344.3127499186326,
+      "rmse": 3017.431624854424,
+      "mape": 2.564697293978766,
+      "r2": 0.9853635934218332
+    },
+    {
+      "held_out": [
+        "Trincomalee"
+      ],
+      "trips": 210,
+      "mae": 2286.235934957993,
+      "rmse": 3066.8986909677506,
+      "mape": 3.061254587758802,
+      "r2": 0.9843139942208509
+    },
+    {
+      "held_out": [
+        "Nuwara Eliya",
+        "Horton Plains"
+      ],
+      "trips": 1971,
+      "mae": 6047.193263863465,
+      "rmse": 11910.948343222339,
+      "mape": 4.431710353232062,
+      "r2": 0.9350362134754001
+    }
+  ],
+  "unseen_places_mape": 3.6
+}
