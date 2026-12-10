@@ -1,0 +1,20 @@
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/.env
+
+# Node
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Local tooling
+.claude/settings.local.json
+
+# Local launch config
+.claude/
+
+# Company booking records contain personal data: keep them out of git
+data/company_bookings.xlsx

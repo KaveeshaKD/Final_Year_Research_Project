@@ -1,0 +1,21 @@
+# Exact versions used to produce the reported results (Python 3.12.16, Windows 11, CPU)
+fastapi==0.165.2
+uvicorn==0.56.0
+pymongo==4.20.2
+pydantic-settings==2.16.4
+python-multipart==0.0.34
+pandas==3.1.2
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+openpyxl==3.1.5
+joblib==1.6.0
+lightgbm==4.7.0
+xgboost==3.4.1
+statsforecast==2.0.1
+shap==0.54.1
+optuna==5.1.0
+torch==2.15.0+cpu
+chronos-forecasting==3.0.0
+pytest==9.2.0
+httpx==0.29.0
