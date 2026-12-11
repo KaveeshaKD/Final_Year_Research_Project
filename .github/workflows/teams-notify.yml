@@ -1,0 +1,163 @@
+name: Notify Teams (J26-ISE-312)
+
+# Posts an Adaptive Card to the J26-ISE-312 Teams channel via the Power Automate
+# "Send webhook alerts to a channel" workflow.
+# The flow's HTTP POST URL must be stored as the repo secret TEAMS_WEBHOOK_URL.
+
+on:
+  push:
+    branches-ignore:
+      - 'dependabot/**'
+  pull_request:
+    types: [opened, reopened, ready_for_review, closed]
+  release:
+    types: [published]
+  workflow_run:
+    workflows: ['*']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: teams-notify-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    # Never notify about this workflow's own runs
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.name != 'Notify Teams (J26-ISE-312)'
+    steps:
+      - name: Build card payload
+        env:
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PUSH_REF: ${{ github.ref_name }}
+          PUSH_COMPARE: ${{ github.event.compare }}
+          PUSH_MSG: ${{ github.event.head_commit.message }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_ACTION: ${{ github.event.action }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+          PR_BASE: ${{ github.event.pull_request.base.ref }}
+          PR_HEAD: ${{ github.event.pull_request.head.ref }}
+          REL_NAME: ${{ github.event.release.name }}
+          REL_TAG: ${{ github.event.release.tag_name }}
+          REL_URL: ${{ github.event.release.html_url }}
+          WR_NAME: ${{ github.event.workflow_run.name }}
+          WR_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          WR_URL: ${{ github.event.workflow_run.html_url }}
+          WR_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+
+          case "$EVENT" in
+            push)
+              TITLE="New commits on $PUSH_REF"
+              SUBTITLE="$(printf '%s' "$PUSH_MSG" | head -n 1)"
+              COLOR="accent"
+              LINK="${PUSH_COMPARE:-$RUN_URL}"
+              LINK_LABEL="View changes"
+              ;;
+            pull_request)
+              if [ "$PR_ACTION" = "closed" ]; then
+                if [ "$PR_MERGED" = "true" ]; then
+                  TITLE="PR #$PR_NUM merged into $PR_BASE"
+                  COLOR="good"
+                else
+                  TITLE="PR #$PR_NUM closed without merging"
+                  COLOR="warning"
+                fi
+              else
+                TITLE="PR #$PR_NUM $PR_ACTION: $PR_HEAD -> $PR_BASE"
+                COLOR="accent"
+              fi
+              SUBTITLE="$PR_TITLE"
+              LINK="$PR_URL"
+              LINK_LABEL="Open pull request"
+              ;;
+            release)
+              TITLE="Release published: ${REL_NAME:-$REL_TAG}"
+              SUBTITLE="Tag $REL_TAG"
+              COLOR="good"
+              LINK="$REL_URL"
+              LINK_LABEL="View release"
+              ;;
+            workflow_run)
+              case "$WR_CONCLUSION" in
+                success)   COLOR="good";      ICON="[PASS]" ;;
+                failure)   COLOR="attention"; ICON="[FAIL]" ;;
+                cancelled) COLOR="warning";   ICON="[CANCELLED]" ;;
+                *)         COLOR="default";   ICON="[INFO]" ;;
+              esac
+              TITLE="$ICON $WR_NAME - $WR_CONCLUSION"
+              SUBTITLE="Branch $WR_BRANCH"
+              LINK="$WR_URL"
+              LINK_LABEL="View run"
+              ;;
+            *)
+              TITLE="Teams integration test"
+              SUBTITLE="Triggered manually from the Actions tab"
+              COLOR="default"
+              LINK="$RUN_URL"
+              LINK_LABEL="View run"
+              ;;
+          esac
+
+          jq -n \
+            --arg title "$TITLE" \
+            --arg subtitle "$SUBTITLE" \
+            --arg color "$COLOR" \
+            --arg repo "$REPO" \
+            --arg actor "$ACTOR" \
+            --arg link "$LINK" \
+            --arg linkLabel "$LINK_LABEL" \
+            '{
+              type: "message",
+              attachments: [{
+                contentType: "application/vnd.microsoft.card.adaptive",
+                contentUrl: null,
+                content: {
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  type: "AdaptiveCard",
+                  version: "1.4",
+                  body: [
+                    { type: "TextBlock", text: $repo, size: "Small", isSubtle: true, spacing: "None", wrap: true },
+                    { type: "TextBlock", text: $title, weight: "Bolder", size: "Medium", color: $color, wrap: true },
+                    { type: "TextBlock", text: $subtitle, wrap: true, isSubtle: true },
+                    { type: "FactSet", facts: [ { title: "By", value: $actor } ] }
+                  ],
+                  actions: [
+                    { type: "Action.OpenUrl", title: $linkLabel, url: $link }
+                  ]
+                }
+              }]
+            }' > payload.json
+
+          echo "Payload:"
+          cat payload.json
+
+      - name: Post to Teams
+        env:
+          WEBHOOK: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${WEBHOOK:-}" ]; then
+            echo "::error::TEAMS_WEBHOOK_URL secret is not set."
+            exit 1
+          fi
+          code=$(curl -sS -o response.txt -w '%{http_code}' \
+            -X POST "$WEBHOOK" \
+            -H 'Content-Type: application/json' \
+            --data-binary @payload.json)
+          echo "HTTP $code"
+          cat response.txt || true
+          case "$code" in
+            2*) echo "Posted to Teams." ;;
+            *)  echo "::error::Teams webhook returned HTTP $code"; exit 1 ;;
+          esac
